@@ -2,6 +2,7 @@
 KenyaADK — Google ADK agents for East African civic data.
 """
 import hashlib
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -10,6 +11,9 @@ from google.adk.agents import LlmAgent
 from google.adk.tools import FunctionTool
 
 load_dotenv()
+
+# gemini-2.0-flash was shut down by Google on 2026-06-01. Override with GEMINI_MODEL.
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 DATA_DIR = Path(__file__).parent / "civic_data"
 
@@ -113,7 +117,7 @@ def get_constitutional_right(topic: str, language: str = "en") -> dict:
 
 drought_agent = LlmAgent(
     name="drought_agent",
-    model="gemini-2.0-flash",
+    model=MODEL,
     description="Provides NDMA drought phase data for Kenya counties. Knows when counties are in crisis or emergency.",
     instruction=(
         "You are a drought monitoring specialist for Kenya. Use get_drought_status to check "
@@ -125,7 +129,7 @@ drought_agent = LlmAgent(
 
 budget_agent = LlmAgent(
     name="budget_agent",
-    model="gemini-2.0-flash",
+    model=MODEL,
     description="Analyses county budget execution data from the Controller of Budget for all 47 Kenya counties.",
     instruction=(
         "You are a public finance analyst for Kenya. Use get_county_budget to retrieve "
@@ -137,7 +141,7 @@ budget_agent = LlmAgent(
 
 parliament_agent = LlmAgent(
     name="parliament_agent",
-    model="gemini-2.0-flash",
+    model=MODEL,
     description="Queries Kenya 13th Parliament records — MP records, bills, and CDF utilisation.",
     instruction=(
         "You are a parliamentary affairs specialist for Kenya. Use query_parliament to find "
@@ -149,7 +153,7 @@ parliament_agent = LlmAgent(
 
 rights_agent = LlmAgent(
     name="rights_agent",
-    model="gemini-2.0-flash",
+    model=MODEL,
     description="Answers questions about constitutional rights under the Constitution of Kenya 2010. Responds in English and Kiswahili.",
     instruction=(
         "You are a constitutional rights educator for Kenya. Use get_constitutional_right to "
@@ -162,7 +166,7 @@ rights_agent = LlmAgent(
 # Root orchestrator — routes to specialist agents
 root_agent = LlmAgent(
     name="kenya_civic_agent",
-    model="gemini-2.0-flash",
+    model=MODEL,
     description=(
         "KenyaADK — East African civic AI orchestrator. Routes questions about Kenya "
         "county budgets, parliament, drought, and constitutional rights to specialist agents."
